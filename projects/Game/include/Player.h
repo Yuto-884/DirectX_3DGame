@@ -7,6 +7,11 @@ using namespace UniDx;
 
 class Player : public UniDx::Behaviour
 {
+    bool isGrounded = false;
+    bool gameClear = false;
+
+    Vector3 startPosition;
+
 public:
     virtual void OnEnable() override;
     virtual void Update() override;

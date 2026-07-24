@@ -8,6 +8,7 @@
 #include "MainGame.h"
 
 
+
 unique_ptr<Scene> CreateDefaultScene()
 {
     MainGame::create();

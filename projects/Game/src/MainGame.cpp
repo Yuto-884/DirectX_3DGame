@@ -32,77 +32,129 @@ void MainGame::createMap()
     auto floorMat = std::make_shared<Material>();
     auto coinMat = std::make_shared<Material>();
 
+    auto goalMat = std::make_shared<Material>();
+
     // シェーダを指定してコンパイル
     wallMat->shader->compile<VertexPNT>(u8"resource/AlbedoShadeSpec.hlsl");
     floorMat->shader->compile<VertexPNT>(u8"resource/AlbedoShadeSpec.hlsl");
     floorMat->color = Color(0.85f, 0.8f, 0.85f);
+
     coinMat->shader->compile<VertexPN>(u8"resource/ShadeSpec.hlsl");
     coinMat->color = Color(1.0f, 0.9f, 0.1f);
+
+    goalMat->shader->compile<VertexPNT>(u8"resource/AlbedoShadeSpec.hlsl");
+    goalMat->color = Color(0.2f, 1.0f, 0.2f);
 
     // 床テクスチャ作成
     auto floorTex = std::make_shared<Texture>();
     floorTex->Load(u8"resource/floor.png");
     floorMat->AddTexture(std::move(floorTex));
 
-    // 壁テクスチャ作成
-    auto wallTex = std::make_shared<Texture>();
-    wallTex->Load(u8"resource/wall.png");
-    wallMat->AddTexture(std::move(wallTex));
 
-    // マップ作成
+    // マップ親
     auto map = make_unique<GameObject>();
 
-    // 中央床
-    auto rb = make_unique<Rigidbody>();
-    rb->gravityScale = 0;
-    rb->mass = numeric_limits<float>::infinity();
-    auto floor = make_unique<GameObject>(u8"床",
-        CubeRenderer::create<VertexPNT>(floorMat),
-        move(rb),
-        make_unique<AABBCollider>());
-    floor->transform->localScale = Vector3(5, 1, 5);
-    floor->transform->localPosition = Vector3(0, -0.5f, 0);
 
-    // 右床
-    rb = make_unique<Rigidbody>();
-    rb->gravityScale = 0;
-    rb->mass = numeric_limits<float>::infinity();
-    auto floorRight = make_unique<GameObject>(u8"床",
-        CubeRenderer::create<VertexPNT>(floorMat),
-        move(rb),
-        make_unique<AABBCollider>());
-    floorRight->transform->localScale = Vector3(5, 1, 5);
-    floorRight->transform->localPosition = Vector3(5, -0.5f, 0);
-    Transform::SetParent(move(floorRight), map->transform);
+    // 足場生成関数
+    auto createPlatform = [&](Vector3 pos, Vector3 scale)
+        {
+            auto platform = make_unique<GameObject>(
+                u8"足場",
+                CubeRenderer::create<VertexPNT>(floorMat),
+                make_unique<AABBCollider>()
+            );
 
-    // 左床
-    rb = make_unique<Rigidbody>();
-    rb->gravityScale = 0;
-    rb->mass = numeric_limits<float>::infinity();
-    auto floorLeft = make_unique<GameObject>(u8"床",
-        CubeRenderer::create<VertexPNT>(floorMat),
-        move(rb),
-        make_unique<AABBCollider>());
-    floorLeft->transform->localScale = Vector3(5, 1, 5);
-    floorLeft->transform->localPosition = Vector3(-5, -0.5f, 0);
-    Transform::SetParent(move(floorLeft), map->transform);
+            platform->transform->localPosition = pos;
+            platform->transform->localScale = scale;
 
-    // 親をマップにする
-    Transform::SetParent(move(floor), map->transform);
+            Transform::SetParent(move(platform), map->transform);
+        };
 
-    // 壁
-    rb = make_unique<Rigidbody>();
-    rb->gravityScale = 0;
-    rb->mass = numeric_limits<float>::infinity();
-    auto wall = make_unique<GameObject>(u8"壁",
-        CubeRenderer::create<VertexPNT>(wallMat),
-        move(rb),
-        make_unique<AABBCollider>());
-    wall->transform->localScale = Vector3(5, 2, 1);
-    wall->transform->localPosition = Vector3(0, 0.5f, 3);
+    // スタート地点の床
 
-    // 親をマップにする
-    Transform::SetParent(move(wall), map->transform);
+    createPlatform(
+        Vector3(0, -0.5f, 0),
+        Vector3(5, 1, 5)
+    );
+
+
+    // =========================
+// アスレチック足場
+// =========================
+
+    createPlatform(
+        Vector3(2, 1, 5),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(-3, 1.5f, 9),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(1, 2.5f, 13),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(4, 3, 17),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(-2, 4, 21),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(-5, 5, 25),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(-1, 6, 29),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(3, 7, 33),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(5, 8, 37),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(1, 9, 41),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(-3, 10, 45),
+        Vector3(2, 0.5f, 2)
+    );
+
+    createPlatform(
+        Vector3(2, 11, 49),
+        Vector3(3, 0.5f, 3)
+    );
+
+
+    // ゴール
+    auto goal = make_unique<GameObject>(
+        u8"Goal",
+        CubeRenderer::create<VertexPNT>(goalMat),
+        make_unique<AABBCollider>()
+    );
+
+    goal->transform->localPosition = Vector3(0, 12, 55);
+    goal->transform->localScale = Vector3(3, 0.5f, 3);
+
+    Transform::SetParent(move(goal), map->transform);
+
 
     mapObj = move(map);
 }
@@ -192,4 +244,10 @@ void MainGame::AddScore(int n)
 {
     score += n;
     scoreTextMesh->text = ToString(score);
+}
+
+void MainGame::Clear()
+{
+    isClear = true;
+    scoreTextMesh->text = u8"CLEAR!";
 }
