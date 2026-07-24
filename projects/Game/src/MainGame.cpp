@@ -52,7 +52,7 @@ void MainGame::createMap()
     // マップ作成
     auto map = make_unique<GameObject>();
 
-    // 床
+    // 中央床
     auto rb = make_unique<Rigidbody>();
     rb->gravityScale = 0;
     rb->mass = numeric_limits<float>::infinity();
@@ -62,6 +62,30 @@ void MainGame::createMap()
         make_unique<AABBCollider>());
     floor->transform->localScale = Vector3(5, 1, 5);
     floor->transform->localPosition = Vector3(0, -0.5f, 0);
+
+    // 右床
+    rb = make_unique<Rigidbody>();
+    rb->gravityScale = 0;
+    rb->mass = numeric_limits<float>::infinity();
+    auto floorRight = make_unique<GameObject>(u8"床",
+        CubeRenderer::create<VertexPNT>(floorMat),
+        move(rb),
+        make_unique<AABBCollider>());
+    floorRight->transform->localScale = Vector3(5, 1, 5);
+    floorRight->transform->localPosition = Vector3(5, -0.5f, 0);
+    Transform::SetParent(move(floorRight), map->transform);
+
+    // 左床
+    rb = make_unique<Rigidbody>();
+    rb->gravityScale = 0;
+    rb->mass = numeric_limits<float>::infinity();
+    auto floorLeft = make_unique<GameObject>(u8"床",
+        CubeRenderer::create<VertexPNT>(floorMat),
+        move(rb),
+        make_unique<AABBCollider>());
+    floorLeft->transform->localScale = Vector3(5, 1, 5);
+    floorLeft->transform->localPosition = Vector3(-5, -0.5f, 0);
+    Transform::SetParent(move(floorLeft), map->transform);
 
     // 親をマップにする
     Transform::SetParent(move(floor), map->transform);

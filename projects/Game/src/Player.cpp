@@ -15,6 +15,7 @@ using namespace UniDx;
 namespace
 {
     const StringId CoinName = StringId::intern("Coin");
+    const float jumpSpeed = 5.0f;
 }
 
 
@@ -66,6 +67,15 @@ void Player::Update()
     Vector3 velocity = cont * moveSpeed * Quaternion::AngleAxis(camAngle, Vector3::up);
     float vAngle = std::atan2(velocity.x, velocity.z) * UniDx::Rad2Deg;
 
+    //ジャンプ
+    if(Input::GetKey(Keyboard::Space))
+    {
+        velocity.y = jumpSpeed;
+	}
+    else
+    {
+		velocity.y = rb->linearVelocity.y;  
+    }
     rb->linearVelocity = velocity;
     if (cont != Vector3::zero)
     {
