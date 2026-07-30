@@ -199,7 +199,7 @@ unique_ptr<UniDx::Scene> MainGame::CreateScene()
 
     auto scoreMesh = make_unique<TextMesh>();
     scoreMesh->font = font;
-    scoreMesh->text = u8"0";
+    scoreMesh->text = u8"Reach the Goal!";
     scoreTextMesh = scoreMesh.get();
 
     auto scoreTextObj = make_unique<GameObject>(u8"スコア", scoreMesh);
