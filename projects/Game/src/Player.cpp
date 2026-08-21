@@ -99,6 +99,12 @@ void Player::Update()
 
     rb->linearVelocity = velocity;
 
+    // 移動している方向を向く
+    if (cont != Vector3::zero)
+    {
+        rb->rotation = Quaternion::Euler(0, vAngle, 0);
+    }
+
 
     // 落下したらリスポーン
     Vector3 pos = transform->position;

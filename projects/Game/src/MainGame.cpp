@@ -39,7 +39,7 @@ void MainGame::createMap()
     floorMat->shader->compile<VertexPNT>(u8"resource/AlbedoShadeSpec.hlsl");
     floorMat->color = Color(0.85f, 0.8f, 0.85f);
 
-    coinMat->shader->compile<VertexPN>(u8"resource/ShadeSpec.hlsl");
+    coinMat->shader->compile<VertexPNT>(u8"resource/AlbedoShadeSpec.hlsl");
     coinMat->color = Color(1.0f, 0.9f, 0.1f);
 
     goalMat->shader->compile<VertexPNT>(u8"resource/AlbedoShadeSpec.hlsl");
@@ -78,9 +78,7 @@ void MainGame::createMap()
     );
 
 
-    // =========================
-// アスレチック足場
-// =========================
+    // アスレチック足場
 
     createPlatform(
         Vector3(2, 1, 5),
@@ -155,9 +153,42 @@ void MainGame::createMap()
 
     Transform::SetParent(move(goal), map->transform);
 
+    // コイン生成関数
+    auto createCoin = [&](Vector3 pos)
+        {
+            auto rb = make_unique<Rigidbody>();
+            rb->gravityScale = 0;
+            rb->mass = numeric_limits<float>::infinity();
+
+            auto coin = make_unique<GameObject>(
+                u8"Coin",
+                CubeRenderer::create<VertexPNT>(coinMat),
+                move(rb),
+                make_unique<SphereCollider>()
+            );
+
+            coin->transform->localPosition = pos;
+            coin->transform->localScale = Vector3(0.5f, 0.5f, 0.5f);
+
+            Transform::SetParent(move(coin), map->transform);
+        };
+
+    // コイン
+    createCoin(Vector3(2, 2.0f, 5));
+    createCoin(Vector3(-3, 2.5f, 9));
+    createCoin(Vector3(1, 3.5f, 13));
+    createCoin(Vector3(4, 4.0f, 17));
+    createCoin(Vector3(-2, 5.0f, 21));
+    createCoin(Vector3(-5, 6.0f, 25));
+    createCoin(Vector3(-1, 7.0f, 29));
+    createCoin(Vector3(3, 8.0f, 33));
+    createCoin(Vector3(5, 9.0f, 37));
+    createCoin(Vector3(1, 10.0f, 41));
+    createCoin(Vector3(-3, 11.0f, 45));
 
     mapObj = move(map);
 }
+
 
 
 unique_ptr<UniDx::Scene> MainGame::CreateScene()
